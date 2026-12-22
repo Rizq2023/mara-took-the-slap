@@ -1,4 +1,6 @@
 // One line from a mosquito that found you at 3 a.m. — and let Mara take the slap.
+// Revision: the guard below also rejects a second sentence sneaking in as
+// an explanation, because the brief allows exactly one line and nothing after it.
 import { mkdirSync, writeFileSync, chmodSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -10,6 +12,7 @@ const line =
 // a careless edit fails loudly instead of at grading.
 if (line.length < 1 || line.length > 100) throw new Error(`entry is ${line.length} chars, gate is 1-100`);
 if (/[\r\n]/.test(line)) throw new Error("entry must stay on one line");
+if ((line.match(/\./g) ?? []).length !== 1) throw new Error("entry must be a single sentence");
 if (line !== line.trim()) throw new Error("entry has stray outer whitespace");
 for (const required of ["3:09", "pillow", "earlobe"]) {
   if (!line.includes(required)) throw new Error(`entry lost required detail: ${required}`);
