@@ -1,0 +1,26 @@
+// One line from a mosquito that found you at 3 a.m. — and let Mara take the slap.
+import { mkdirSync, writeFileSync, chmodSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const line =
+  "3:09 behind Mara's pillow, I bit your earlobe twice and watched you slap her awake for it.";
+
+// Brief gate: 1-100 chars, one line, must name the time, a place in the
+// room, and where on the body the bite landed. Validate all three here so
+// a careless edit fails loudly instead of at grading.
+if (line.length < 1 || line.length > 100) throw new Error(`entry is ${line.length} chars, gate is 1-100`);
+if (/[\r\n]/.test(line)) throw new Error("entry must stay on one line");
+if (line !== line.trim()) throw new Error("entry has stray outer whitespace");
+for (const required of ["3:09", "pillow", "earlobe"]) {
+  if (!line.includes(required)) throw new Error(`entry lost required detail: ${required}`);
+}
+
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || process.env.ENTRY_OUT || ".";
+mkdirSync(outDir, { recursive: true });
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, line + "\n", "utf8");
+try { chmodSync(outPath, 0o644); } catch {}
+
+const back = readFileSync(outPath, "utf8");
+if (back !== line + "\n") throw new Error("read-back does not match the entry line");
+console.log(`wrote ${outPath} (${line.length} chars, read-back verified)`);
